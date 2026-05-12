@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charme - Catálogo Mayorista (Editable)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --vinotinto: #800020;
+            --vinotinto-oscuro: #5c0018;
+            --rosa: #E7B09A;
+            --rosa-claro: #f4ddd1;
+            --blanco: #FFFFFF;
+            --negro: #1a1a1a;
+            --gris: #f8f4f2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background: #f5f5f5; color: #333; }
+
+        /* ============================================
+           PANEL DE ADMINISTRACIÓN
+           ============================================ */
+        .admin-bar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: var(--vinotinto);
+            color: white;
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10000;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            font-size: 14px;
+        }
+
+        .admin-bar.hidden { display: none; }
+
+        .admin-bar .admin-title {
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .admin-bar .admin-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .admin-btn {
+            background: var(--rosa);
+            color: var(--vinotinto);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 6px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+        }
+
+        .admin-btn:hover {
+            background: var(--blanco);
+            transform: translateY(-1px);
+        }
+
+        .admin-btn.danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .admin-btn.danger:hover {
+            background: #c82333;
+        }
+
+        .admin-btn.success {
+            background: #28a745;
+            color: white;
+        }
+
+        /* Botón flotante de login */
+        .login-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--vinotinto);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(128,0,32,0.4);
+            z-index: 9999;
+            font-size: 24px;
+            transition: all 0.3s;
+            border: 3px solid var(--rosa);
+        }
+
+        .login-float:hover {
+            transform: scale(1.1);
+            background: var(--vinotinto-oscuro);
+        }
+
+        .login-float.hidden { display: none; }
+
+        /* ============================================
+           MODAL DE LOGIN
+           ============================================ */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .modal-box h2 {
+            font-family: 'Playfair Display', serif;
+            color: var(--vinotinto);
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .modal-box p {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--vinotinto);
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--rosa-claro);
+            border-radius: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--vinotinto);
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--vinotinto);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: background 0.2s;
+        }
+
+        .modal-btn:hover { background: var(--vinotinto-oscuro); }
+
+        .modal-error {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        /* ============================================
+           ESTILOS DE EDICIÓN
+           ============================================ */
+        .edit-mode .editable {
+            border: 2px dashed var(--rosa);
+            background: rgba(231, 176, 154, 0.1);
+            cursor: text;
+            padding: 4px 8px;
+            border-radius: 6px;
+            min-height: 1.2em;
+        }
+
+        .edit-mode .editable:focus {
+            outline: 2px solid var(--vinotinto);
+            background: white;
+        }
+
+        .edit-mode .producto-imagen {
+            cursor: pointer;
+            position: relative;
+        }
+
+        .edit-mode .producto-imagen::after {
+            content: "📷 Click para cambiar foto";
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--vinotinto);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+            pointer-events: none;
+        }
+
+        .edit-mode .card-producto {
+            position: relative;
+        }
+
+        .btn-eliminar-producto {
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            width: 32px;
+            height: 32px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: none;
+            z-index: 10;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .edit-mode .btn-eliminar-producto {
+            display: flex;
+        }
+
+        .btn-agregar-producto {
+            display: none;
+            width: 100%;
+            padding: 30px;
+            border: 3px dashed var(--rosa);
+            background: transparent;
+            color: var(--vinotinto);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.2s;
+        }
+
+        .btn-agregar-producto:hover {
+            background: var(--rosa-claro);
+            border-color: var(--vinotinto);
+        }
+
+        .edit-mode .btn-agregar-producto {
+            display: block;
+        }
+
+        /* Input file oculto */
+        input[type="file"] { display: none; }
+
+        /* ============================================
+           DIAPOSITIVAS (mismos estilos que antes)
+           ============================================ */
+        .slide {
+            width: 100%;
+            min-height: 100vh;
+            page-break-after: always;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .portada {
+            background: linear-gradient(135deg, var(--vinotinto) 0%, #5c0018 100%);
+            color: var(--blanco);
+            text-align: center;
+        }
+
+        .portada .logo-area {
+            width: 180px;
+            height: 180px;
+            background: var(--blanco);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 5px solid var(--rosa);
+        }
+
+        .portada .logo-placeholder {
+            color: var(--vinotinto);
+            font-family: 'Playfair Display', serif;
+            font-size: 72px;
+            font-weight: 900;
+        }
+
+        .portada h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 72px;
+            font-weight: 900;
+            letter-spacing: 8px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .portada .subtitulo {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 28px;
+            font-weight: 300;
+            letter-spacing: 6px;
+            color: var(--rosa);
+            text-transform: uppercase;
+        }
+
+        .portada .linea-decorativa {
+            width: 120px;
+            height: 3px;
+            background: var(--rosa);
+            margin: 30px auto;
+        }
+
+        .portada .eslogan {
+            font-size: 18px;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-top: 20px;
+            opacity: 0.9;
+        }
+
+        .circulo-decorativo {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px solid rgba(231, 176, 154, 0.2);
+        }
+
+        .portada .circulo-1 { width: 400px; height: 400px; top: -100px; right: -100px; }
+        .portada .circulo-2 { width: 300px; height: 300px; bottom: -80px; left: -80px; }
+
+        .especificaciones { background: var(--gris); }
+
+        .especificaciones .header-slide { text-align: center; margin-bottom: 50px; }
+
+        .especificaciones h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            color: var(--vinotinto);
+            margin-bottom: 10px;
+        }
+
+        .especificaciones .subheader {
+            font-size: 16px;
+            color: var(--vinotinto);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .grid-politicas {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .card-politica {
+            background: var(--blanco);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(128, 0, 32, 0.08);
+            border-left: 5px solid var(--vinotinto);
+        }
+
+        .card-politica .icono {
+            width: 50px;
+            height: 50px;
+            background: var(--rosa-claro);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: var(--vinotinto);
+            font-size: 24px;
+        }
+
+        .card-politica h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            color: var(--vinotinto);
+            margin-bottom: 15px;
+        }
+
+        .card-politica p, .card-politica ul {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .card-politica ul { list-style: none; padding: 0; }
+
+        .card-politica ul li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .card-politica ul li:before {
+            content: "✦";
+            position: absolute;
+            left: 0;
+            color: var(--vinotinto);
+        }
+
+        .highlight { color: var(--vinotinto); font-weight: 700; }
+
+        .producto-slide { background: var(--blanco); }
+
+        .producto-slide .header-producto {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--rosa-claro);
+        }
+
+        .producto-slide .marca-pequena {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: var(--vinotinto);
+            font-weight: 700;
+        }
+
+        .producto-slide .tag-mayorista {
+            background: var(--vinotinto);
+            color: var(--blanco);
+            padding: 8px 24px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .grid-productos {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 40px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .card-producto {
+            background: var(--blanco);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(128, 0, 32, 0.1);
+            border: 1px solid var(--rosa-claro);
+            transition: all 0.3s;
+        }
+
+        .card-producto:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 60px rgba(128, 0, 32, 0.15);
+        }
+
+        .producto-imagen {
+            width: 100%;
+            height: 320px;
+            background: linear-gradient(135deg, var(--rosa-claro) 0%, #f0e6e0 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .producto-imagen img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .producto-imagen .placeholder-text {
+            color: var(--vinotinto);
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.6;
+        }
+
+        .producto-info { padding: 30px; }
+
+        .producto-nombre {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: var(--vinotinto);
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .producto-categoria {
+            font-size: 12px;
+            color: var(--rosa);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .producto-precio-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px 0;
+            border-top: 1px dashed var(--rosa-claro);
+            border-bottom: 1px dashed var(--rosa-claro);
+        }
+
+        .precio-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #888;
+            font-weight: 600;
+        }
+
+        .precio-valor {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            color: var(--vinotinto);
+            font-weight: 900;
+        }
+
+        .producto-cantidad {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cantidad-info { font-size: 13px; color: #666; }
+        .cantidad-info span { color: var(--vinotinto); font-weight: 700; }
+
+        .badge-disponible {
+            background: var(--rosa-claro);
+            color: var(--vinotinto);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .footer-catalogo {
+            background: var(--vinotinto);
+            color: var(--blanco);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .footer-catalogo p { font-size: 14px; letter-spacing: 2px; opacity: 0.8; }
+        .footer-catalogo .contacto { margin-top: 15px; font-size: 16px; font-weight: 600; }
+
+        @media print {
+            .slide { page-break-after: always; min-height: 100vh; }
+            body { background: white; }
+            .admin-bar, .login-float, .modal-overlay { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==========================================
+         PANEL DE ADMINISTRACIÓN
+         ========================================== -->
+    <div class="admin-bar hidden" id="adminBar">
+        <div class="admin-title">🔐 Modo Administrador - Charme</div>
+        <div class="admin-actions">
+            <span style="opacity:0.8; font-size:12px;">Haz click en cualquier texto o imagen para editar</span>
+            <button class="admin-btn success" onclick="guardarCatalogo()">💾 Guardar Cambios</button>
+            <button class="admin-btn" onclick="agregarSlideProductos()">➕ Agregar Página</button>
+            <button class="admin-btn danger" onclick="cerrarSesion()">Cerrar Sesión</button>
+        </div>
+    </div>
+
+    <!-- Botón flotante de login -->
+    <div class="login-float" id="loginBtn" onclick="abrirModal()" title="Acceder como Administrador">🔐</div>
+
+    <!-- Modal de Login -->
+    <div class="modal-overlay" id="modalLogin">
+        <div class="modal-box">
+            <h2>Charme</h2>
+            <p>Acceso al Panel de Administración</p>
+            <div class="input-group">
+                <label>Usuario</label>
+                <input type="text" id="username" placeholder="admin" value="admin">
+            </div>
+            <div class="input-group">
+                <label>Contraseña</label>
+                <input type="password" id="password" placeholder="charme2026" value="">
+            </div>
+            <button class="modal-btn" onclick="iniciarSesion()">Ingresar</button>
+            <div class="modal-error" id="loginError">Usuario o contraseña incorrectos</div>
+            <p style="margin-top:20px; font-size:11px; color:#aaa;">
+                Usuario por defecto: <strong>admin</strong><br>
+                Contraseña por defecto: <strong>charme2026</strong>
+            </p>
+        </div>
+    </div>
+
+    <!-- Input oculto para subir imágenes -->
+    <input type="file" id="fileInput" accept="image/*" onchange="procesarImagen(this)">
+
+    <!-- ==========================================
+         SLIDE 1: PORTADA
+         ========================================== -->
+    <div class="slide portada">
+        <div class="circulo-decorativo circulo-1"></div>
+        <div class="circulo-decorativo circulo-2"></div>
+
+        <div class="logo-area">
+            <div class="logo-placeholder">C</div>
+        </div>
+
+        <h1 class="editable" data-field="titulo">CHARME</h1>
+        <div class="linea-decorativa"></div>
+        <p class="subtitulo editable" data-field="subtitulo">Lencería & Placer</p>
+        <p class="eslogan editable" data-field="eslogan">Catálogo Mayorista 2026</p>
+    </div>
+
+    <!-- ==========================================
+         SLIDE 2: ESPECIFICACIONES MAYORISTAS
+         ========================================== -->
+    <div class="slide especificaciones">
+        <div class="header-slide">
+            <h2 class="editable" data-field="titulo-especificaciones">Condiciones Mayoristas</h2>
+            <p class="subheader editable" data-field="sub-especificaciones">Esquema de Venta por Mayor</p>
+        </div>
+
+        <div class="grid-politicas">
+            <div class="card-politica">
+                <div class="icono">📦</div>
+                <h3 class="editable" data-field="card1-titulo">Compra Mínima</h3>
+                <p class="editable" data-field="card1-texto">Pedido mínimo de <span class="highlight">6 unidades</span> por referencia para acceder a precios mayoristas. Puedes combinar tallas y colores disponibles.</p>
+            </div>
+
+            <div class="card-politica">
+                <div class="icono">💰</div>
+                <h3 class="editable" data-field="card2-titulo">Anticipo</h3>
+                <p class="editable" data-field="card2-texto">Se requiere un anticipo del <span class="highlight">50%</span> del valor total del pedido para confirmar la producción y separación de inventario.</p>
+            </div>
+
+            <div class="card-politica">
+                <div class="icono">💳</div>
+                <h3 class="editable" data-field="card3-titulo">Medios de Pago</h3>
+                <div class="editable" data-field="card3-texto">
+                    <ul>
+                        <li>Nequi</li>
+                        <li>Daviplata</li>
+                        <li>Transferencia bancaria</li>
+                        <li>Efectivo (solo Barranquilla/Soledad)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="card-politica">
+                <div class="icono">🚚</div>
+                <h3 class="editable" data-field="card4-titulo">Tiempos de Entrega</h3>
+                <div class="editable" data-field="card4-texto">
+                    <ul>
+                        <li><span class="highlight">Barranquilla / Soledad:</span> Entrega inmediata o máximo 24 horas</li>
+                        <li><span class="highlight">Nivel nacional:</span> 2 a 5 días hábiles</li>
+                        <li>Envíos por Interrapidísimo, Servientrega o transporte de confianza</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         CONTENEDOR DE SLIDES DE PRODUCTOS
+         ========================================== -->
+    <div id="contenedorProductos">
+        <!-- Los slides de productos se generan dinámicamente -->
+    </div>
+
+    <!-- ==========================================
+         FOOTER
+         ========================================== -->
+    <div class="footer-catalogo">
+        <p class="editable" data-field="footer-linea1">Charme - Lencería & Placer</p>
+        <p class="contacto editable" data-field="footer-linea2">Catálogo Mayorista 2026 | Barranquilla, Colombia</p>
+    </div>
+
+    <!-- ==========================================
+         JAVASCRIPT - SISTEMA DE ADMINISTRACIÓN
+         ========================================== -->
+    <script>
+        // ==========================================
+        // CONFIGURACIÓN
+        // ==========================================
+        const ADMIN_USER = "admin";
+        const ADMIN_PASS = "charme2026";
+        let editMode = false;
+        let imagenActual = null;
+
+        // ==========================================
+        // DATOS INICIALES DE PRODUCTOS
+        // ==========================================
+        const productosIniciales = [
+            {
+                id: 1,
+                nombre: "Nombre del Producto",
+                categoria: "Categoría",
+                precio: "$00.000",
+                cantidad: "00",
+                imagen: null,
+                disponible: "En Stock"
+            },
+            {
+                id: 2,
+                nombre: "Nombre del Producto",
+                categoria: "Categoría",
+                precio: "$00.000",
+                cantidad: "00",
+                imagen: null,
+                disponible: "En Stock"
+            },
+            {
+                id: 3,
+                nombre: "Nombre del Producto",
+                categoria: "Categoría",
+                precio: "$00.000",
+                cantidad: "00",
+                imagen: null,
+                disponible: "En Stock"
+            },
+            {
+                id: 4,
+                nombre: "Nombre del Producto",
+                categoria: "Categoría",
+                precio: "$00.000",
+                cantidad: "00",
+                imagen: null,
+                disponible: "En Stock"
+            },
+            {
+                id: 5,
+                nombre: "Nombre del Producto",
+                categoria: "Categoría",
+                precio: "$00.000",
+                cantidad: "00",
+                imagen: null,
+                disponible: "En Stock"
+            },
+            {
+                id: 6,
+                nombre: "Nombre del Producto",
+                categoria: "Categoría",
+                precio: "$00.000",
+                cantidad: "00",
+                imagen: null,
+                disponible: "En Stock"
+            }
+        ];
+
+        // ==========================================
+        // FUNCIONES DE LOGIN
+        // ==========================================
+        function abrirModal() {
+            document.getElementById('modalLogin').classList.add('active');
+            document.getElementById('loginError').style.display = 'none';
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalLogin').classList.remove('active');
+        }
+
+        function iniciarSesion() {
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+
+            if (user === ADMIN_USER && pass === ADMIN_PASS) {
+                cerrarModal();
+                activarModoEdicion();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+            }
+        }
+
+        function cerrarSesion() {
+            editMode = false;
+            document.body.classList.remove('edit-mode');
+            document.getElementById('adminBar').classList.add('hidden');
+            document.getElementById('loginBtn').classList.remove('hidden');
+
+            // Desactivar contenteditable
+            document.querySelectorAll('.editable').forEach(el => {
+                el.contentEditable = 'false';
+            });
+        }
+
+        function activarModoEdicion() {
+            editMode = true;
+            document.body.classList.add('edit-mode');
+            document.getElementById('adminBar').classList.remove('hidden');
+            document.getElementById('loginBtn').classList.add('hidden');
+
+            // Activar contenteditable en todos los campos editables
+            document.querySelectorAll('.editable').forEach(el => {
+                el.contentEditable = 'true';
+            });
+
+            // Hacer imágenes clickeables para cambiar
+            document.querySelectorAll('.producto-imagen').forEach((imgDiv, index) => {
+                imgDiv.onclick = function() {
+                    if (!editMode) return;
+                    imagenActual = imgDiv;
+                    document.getElementById('fileInput').click();
+                };
+            });
+        }
+
+        // ==========================================
+        // MANEJO DE IMÁGENES
+        // ==========================================
+        function procesarImagen(input) {
+            if (input.files && input.files[0] && imagenActual) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.style.width = '100%';
+                    img.style.height = '100%';
+                    img.style.objectFit = 'cover';
+
+                    imagenActual.innerHTML = '';
+                    imagenActual.appendChild(img);
+
+                    // Guardar referencia en el producto
+                    const card = imagenActual.closest('.card-producto');
+                    if (card) {
+                        card.dataset.imagen = e.target.result;
+                    }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+            input.value = '';
+        }
+
+        // ==========================================
+        // CRUD DE PRODUCTOS
+        // ==========================================
+        function crearCardProducto(producto) {
+            const div = document.createElement('div');
+            div.className = 'card-producto';
+            div.dataset.id = producto.id;
+            if (producto.imagen) div.dataset.imagen = producto.imagen;
+
+            const imagenHTML = producto.imagen 
+                ? `<img src="${producto.imagen}" style="width:100%;height:100%;object-fit:cover;">`
+                : `<span class="placeholder-text">Agregar Foto</span>`;
+
+            div.innerHTML = `
+                <button class="btn-eliminar-producto" onclick="eliminarProducto(this)" title="Eliminar producto">×</button>
+                <div class="producto-imagen" onclick="seleccionarImagen(this)">
+                    ${imagenHTML}
+                </div>
+                <div class="producto-info">
+                    <h3 class="producto-nombre editable" data-field="nombre">${producto.nombre}</h3>
+                    <p class="producto-categoria editable" data-field="categoria">${producto.categoria}</p>
+
+                    <div class="producto-precio-area">
+                        <span class="precio-label">Precio Mayorista</span>
+                        <div class="precio-valor editable" data-field="precio">${producto.precio}</div>
+                    </div>
+
+                    <div class="producto-cantidad">
+                        <div class="cantidad-info">
+                            Disponible: <span class="editable" data-field="cantidad">${producto.cantidad}</span> unidades
+                        </div>
+                        <div class="badge-disponible editable" data-field="disponible">${producto.disponible}</div>
+                    </div>
+                </div>
+            `;
+            return div;
+        }
+
+        function seleccionarImagen(imgDiv) {
+            if (!editMode) return;
+            imagenActual = imgDiv;
+            document.getElementById('fileInput').click();
+        }
+
+        function eliminarProducto(btn) {
+            if (!editMode) return;
+            if (confirm('¿Estás seguro de eliminar este producto?')) {
+                const card = btn.closest('.card-producto');
+                const grid = card.closest('.grid-productos');
+                card.remove();
+
+                // Si el grid quedó vacío, eliminar el slide completo
+                if (grid.children.length === 0) {
+                    const slide = grid.closest('.slide');
+                    if (slide) slide.remove();
+                }
+            }
+        }
+
+        function agregarProducto(grid) {
+            if (!editMode) return;
+            const nuevoId = Date.now();
+            const producto = {
+                id: nuevoId,
+                nombre: "Nuevo Producto",
+                categoria: "Categoría",
+                precio: "$00.000",
+                cantidad: "00",
+                imagen: null,
+                disponible: "En Stock"
+            };
+            const card = crearCardProducto(producto);
+
+            // Activar edición en el nuevo elemento
+            card.querySelectorAll('.editable').forEach(el => {
+                el.contentEditable = 'true';
+            });
+
+            grid.appendChild(card);
+        }
+
+        function agregarSlideProductos() {
+            if (!editMode) return;
+
+            const contenedor = document.getElementById('contenedorProductos');
+            const slideCount = contenedor.querySelectorAll('.slide').length + 1;
+
+            const slide = document.createElement('div');
+            slide.className = 'slide producto-slide';
+            slide.innerHTML = `
+                <div class="header-producto">
+                    <div class="marca-pequena">Charme</div>
+                    <div class="tag-mayorista">Catálogo Mayorista</div>
+                </div>
+                <div class="grid-productos"></div>
+            `;
+
+            const grid = slide.querySelector('.grid-productos');
+
+            // Agregar 3 productos por defecto
+            for (let i = 0; i < 3; i++) {
+                agregarProducto(grid);
+            }
+
+            // Botón para agregar más productos
+            const btnAgregar = document.createElement('button');
+            btnAgregar.className = 'btn-agregar-producto';
+            btnAgregar.innerHTML = '➕ Agregar Producto';
+            btnAgregar.onclick = () => agregarProducto(grid);
+            slide.appendChild(btnAgregar);
+
+            contenedor.appendChild(slide);
+
+            // Scroll al nuevo slide
+            slide.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // RENDERIZAR PRODUCTOS INICIALES
+        // ==========================================
+        function renderizarProductos() {
+            const contenedor = document.getElementById('contenedorProductos');
+            contenedor.innerHTML = '';
+
+            // Dividir en slides de 3 productos
+            const productosPorSlide = 3;
+            for (let i = 0; i < productosIniciales.length; i += productosPorSlide) {
+                const grupo = productosIniciales.slice(i, i + productosPorSlide);
+
+                const slide = document.createElement('div');
+                slide.className = 'slide producto-slide';
+                slide.innerHTML = `
+                    <div class="header-producto">
+                        <div class="marca-pequena">Charme</div>
+                        <div class="tag-mayorista">Catálogo Mayorista</div>
+                    </div>
+                    <div class="grid-productos"></div>
+                `;
+
+                const grid = slide.querySelector('.grid-productos');
+                grupo.forEach(p => {
+                    grid.appendChild(crearCardProducto(p));
+                });
+
+                // Botón para agregar más productos
+                const btnAgregar = document.createElement('button');
+                btnAgregar.className = 'btn-agregar-producto';
+                btnAgregar.innerHTML = '➕ Agregar Producto';
+                btnAgregar.onclick = () => agregarProducto(grid);
+                slide.appendChild(btnAgregar);
+
+                contenedor.appendChild(slide);
+            }
+        }
+
+        // ==========================================
+        // GUARDAR / CARGAR DESDE LOCALSTORAGE
+        // ==========================================
+        function guardarCatalogo() {
+            const datos = {
+                textos: {},
+                productos: [],
+                slidesCount: document.querySelectorAll('.producto-slide').length
+            };
+
+            // Guardar textos editables
+            document.querySelectorAll('.editable').forEach(el => {
+                const field = el.dataset.field;
+                if (field) {
+                    datos.textos[field] = el.innerHTML;
+                }
+            });
+
+            // Guardar productos
+            document.querySelectorAll('.card-producto').forEach(card => {
+                const imgDiv = card.querySelector('.producto-imagen');
+                const img = imgDiv.querySelector('img');
+
+                datos.productos.push({
+                    nombre: card.querySelector('[data-field="nombre"]')?.innerText || '',
+                    categoria: card.querySelector('[data-field="categoria"]')?.innerText || '',
+                    precio: card.querySelector('[data-field="precio"]')?.innerText || '',
+                    cantidad: card.querySelector('[data-field="cantidad"]')?.innerText || '',
+                    disponible: card.querySelector('[data-field="disponible"]')?.innerText || '',
+                    imagen: img ? img.src : null
+                });
+            });
+
+            localStorage.setItem('charme_catalogo', JSON.stringify(datos));
+
+            // Feedback visual
+            const btn = event.target;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '✓ Guardado!';
+            btn.style.background = '#28a745';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.background = '';
+            }, 2000);
+        }
+
+        function cargarCatalogo() {
+            const guardado = localStorage.getItem('charme_catalogo');
+            if (!guardado) return;
+
+            try {
+                const datos = JSON.parse(guardado);
+
+                // Restaurar textos
+                Object.keys(datos.textos).forEach(key => {
+                    const el = document.querySelector(`[data-field="${key}"]`);
+                    if (el) el.innerHTML = datos.textos[key];
+                });
+
+                // Restaurar productos si existen
+                if (datos.productos && datos.productos.length > 0) {
+                    const contenedor = document.getElementById('contenedorProductos');
+                    contenedor.innerHTML = '';
+
+                    const productosPorSlide = 3;
+                    for (let i = 0; i < datos.productos.length; i += productosPorSlide) {
+                        const grupo = datos.productos.slice(i, i + productosPorSlide);
+
+                        const slide = document.createElement('div');
+                        slide.className = 'slide producto-slide';
+                        slide.innerHTML = `
+                            <div class="header-producto">
+                                <div class="marca-pequena">Charme</div>
+                                <div class="tag-mayorista">Catálogo Mayorista</div>
+                            </div>
+                            <div class="grid-productos"></div>
+                        `;
+
+                        const grid = slide.querySelector('.grid-productos');
+                        grupo.forEach(p => {
+                            const prod = {
+                                id: Date.now() + Math.random(),
+                                nombre: p.nombre,
+                                categoria: p.categoria,
+                                precio: p.precio,
+                                cantidad: p.cantidad,
+                                imagen: p.imagen,
+                                disponible: p.disponible
+                            };
+                            grid.appendChild(crearCardProducto(prod));
+                        });
+
+                        const btnAgregar = document.createElement('button');
+                        btnAgregar.className = 'btn-agregar-producto';
+                        btnAgregar.innerHTML = '➕ Agregar Producto';
+                        btnAgregar.onclick = () => agregarProducto(grid);
+                        slide.appendChild(btnAgregar);
+
+                        contenedor.appendChild(slide);
+                    }
+                }
+            } catch (e) {
+                console.error('Error cargando catálogo:', e);
+            }
+        }
+
+        // ==========================================
+        // INICIALIZACIÓN
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', function() {
+            // Primero renderizar estructura base
+            renderizarProductos();
+
+            // Luego cargar datos guardados si existen
+            cargarCatalogo();
+
+            // Enter en login
+            document.getElementById('password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') iniciarSesion();
+            });
+
+            // Cerrar modal al hacer click fuera
+            document.getElementById('modalLogin').addEventListener('click', function(e) {
+                if (e.target === this) cerrarModal();
+            });
+        });
+    </script>
+</body>
+</html>
